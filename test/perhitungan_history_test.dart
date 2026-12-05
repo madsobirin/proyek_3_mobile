@@ -309,14 +309,14 @@ void main() {
         expect(deleteId, 42);
 
         // 4. Verifikasi format endpoint URL DELETE
-        const baseUrl = 'https://fitlife.my.id/api';
+        const baseUrl = 'https://fitlife.site/api';
         final expectedDeleteUrl = '$baseUrl/perhitungan/$deleteId';
-        expect(expectedDeleteUrl, 'https://fitlife.my.id/api/perhitungan/42');
+        expect(expectedDeleteUrl, 'https://fitlife.site/api/perhitungan/42');
 
         final expectedFallbackUrl = '$baseUrl/perhitungan?id=$deleteId';
         expect(
           expectedFallbackUrl,
-          'https://fitlife.my.id/api/perhitungan?id=42',
+          'https://fitlife.site/api/perhitungan?id=42',
         );
       },
     );

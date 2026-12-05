@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import '../../config/config.dart' as app_config;
 import '../../models/artikel_model.dart';
 
 class ArtikelDetailPage extends StatefulWidget {
@@ -30,7 +31,7 @@ class _ArtikelDetailPageState extends State<ArtikelDetailPage> {
   }
 
   Future<void> _tambahDibaca() async {
-    final url = Uri.parse('https://fitlife.my.id/api/artikels/${artikel.slug}');
+    final url = Uri.parse('${app_config.Config.baseUrl}/artikels/${artikel.slug}');
 
     try {
       final response = await http.get(url);

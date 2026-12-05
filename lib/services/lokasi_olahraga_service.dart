@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../config/config.dart';
 import '../models/lokasi_olahraga_model.dart';
 
 class LokasiOlahragaService {
@@ -9,7 +10,7 @@ class LokasiOlahragaService {
 
   static final LokasiOlahragaService instance = LokasiOlahragaService._();
 
-  static const String _baseUrl = 'https://fitlife.my.id/api/lokasi-olahraga';
+  static const String _baseUrl = '${Config.baseUrl}/lokasi-olahraga';
   List<LokasiOlahraga>? _cachedLocations;
 
   List<LokasiOlahraga>? get cachedLocations => _cachedLocations;

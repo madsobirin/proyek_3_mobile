@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:fitlife/pages/dashboard/home.dart';
 import 'package:fitlife/pages/dashboard/bmi_page.dart';
 import 'package:flutter/material.dart';
@@ -35,7 +36,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // --- SISIPKAN BLOK INI ---
-  if (Platform.isLinux || Platform.isWindows || Platform.isMacOS) {
+  if (!kIsWeb && (Platform.isLinux || Platform.isWindows || Platform.isMacOS)) {
     await windowManager.ensureInitialized();
     WindowOptions windowOptions = const WindowOptions(
       size: Size(390, 844), // Rasio layar HP

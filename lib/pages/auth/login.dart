@@ -209,7 +209,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   _buildTitle(),
                   const SizedBox(height: 8),
                   Text(
-                    'Sign in to continue your journey toward a healthier lifestyle.',
+                    'Masuk dengan akun Anda untuk mengakses Dashboard.',
                     style: GoogleFonts.inter(
                       fontSize: 15,
                       color: const Color(0xFF6B7280),
@@ -282,7 +282,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const SizedBox(width: 8),
             Text(
-              'FitLife.id',
+              'FitLife',
               style: GoogleFonts.manrope(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
@@ -332,7 +332,7 @@ class _LoginScreenState extends State<LoginScreen> {
           height: 1.2,
         ),
         children: [
-          const TextSpan(text: 'Your Health Journey Continues.'),
+          const TextSpan(text: 'Selamat Datang Kembali.'),
           TextSpan(
             // text: 'Athlete.',
             style: GoogleFonts.manrope(
@@ -577,7 +577,7 @@ class _LoginScreenState extends State<LoginScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            "Don't have an account? ",
+            "Belum punya akun? ",
             style: GoogleFonts.inter(
               fontSize: 14,
               color: const Color(0xFF6B7280),
@@ -586,7 +586,7 @@ class _LoginScreenState extends State<LoginScreen> {
           GestureDetector(
             onTap: () => Navigator.pushNamed(context, '/register'),
             child: Text(
-              'Sign Up',
+              'Daftar',
               style: GoogleFonts.inter(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
