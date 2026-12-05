@@ -388,7 +388,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   _buildTitle(),
                   const SizedBox(height: 8),
                   Text(
-                    'Discover a healthier lifestyle with the right tools and insights to support your well-being.',
+                    'Isi data di bawah untuk memulai menggunakan dashboard.',
                     style: GoogleFonts.inter(
                       fontSize: 15,
                       color: const Color(0xFF6B7280),
@@ -462,7 +462,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
         const SizedBox(width: 8),
         Text(
-          'FitLife.id',
+          'FitLife',
           style: GoogleFonts.manrope(
             fontSize: 20,
             fontWeight: FontWeight.w800,
@@ -476,7 +476,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Widget _buildTitle() {
     return Text(
-      'Know Your Body\nLive Healthier.',
+      'Buat akun baru.',
       style: GoogleFonts.manrope(
         fontSize: 32,
         fontWeight: FontWeight.w800,
@@ -819,7 +819,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            'Already have an account? ',
+            'Sudah punya akun? ',
             style: GoogleFonts.inter(
               fontSize: 14,
               color: const Color(0xFF6B7280),
