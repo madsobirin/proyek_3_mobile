@@ -1,5 +1,6 @@
 import 'package:fitlife/services/auth_services.dart';
 import 'package:fitlife/services/scan_service.dart';
+import 'package:fitlife/services/download_notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -74,7 +75,9 @@ class _LoginScreenState extends State<LoginScreen> {
     });
   }
 
-  void _handleLogin() async {
+  Future<void> _handleLogin() async {
+    if (_isLoading) return;
+
     if (_emailController.text.isEmpty || _passwordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Email dan password harus diisi.")),
@@ -90,24 +93,28 @@ class _LoginScreenState extends State<LoginScreen> {
 
     setState(() => _isLoading = true);
 
-    final currentCaptchaToken = _captchaToken;
-    final result = await _authServices.login(
-      _emailController.text.trim(),
-      _passwordController.text,
-      captchaToken: currentCaptchaToken,
-    );
+    try {
+      final currentCaptchaToken = _captchaToken;
+      final result = await _authServices.login(
+        _emailController.text.trim(),
+        _passwordController.text,
+        captchaToken: currentCaptchaToken,
+      );
 
-    if (!mounted) return;
-    setState(() {
-      _isLoading = false;
-      // Reset captcha token setelah dipakai (one-time use)
+      if (!mounted) return;
       _captchaToken = null;
-    });
 
-    if (result['success'] == true) {
-      await _handlePostLoginSuccess();
-    } else {
-      _showErrorSnackBar(result['message'] ?? 'Login gagal.');
+      if (result['success'] == true) {
+        // Keep the spinner visible while pending data is saved and dashboard opens.
+        await _handlePostLoginSuccess();
+      } else {
+        setState(() => _isLoading = false);
+        _showErrorSnackBar(result['message'] ?? 'Login gagal.');
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _showErrorSnackBar('Terjadi kesalahan. Silakan coba lagi.');
     }
   }
 
@@ -118,22 +125,12 @@ class _LoginScreenState extends State<LoginScreen> {
       try {
         await ScanService().saveScanResult(pending);
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              "${pending.namaMakanan} otomatis disimpan ke riwayat akun Anda!",
-            ),
-            backgroundColor: const Color(0xFF15803D),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
       } catch (_) {}
     }
     if (!mounted) return;
+    await DownloadNotificationService().showLoginSuccess();
+    if (!mounted) return;
     Navigator.pushReplacementNamed(context, '/home');
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text("Login Berhasil! 🎉")));
   }
 
   void _showErrorSnackBar(String message) {
@@ -458,6 +455,7 @@ class _LoginScreenState extends State<LoginScreen> {
         onPressed: _isLoading ? null : _handleLogin,
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xFF20603D),
+          disabledBackgroundColor: const Color(0xFF20603D),
           foregroundColor: Colors.white,
           elevation: 0,
           shadowColor: const Color(0x3320603D),
@@ -465,34 +463,53 @@ class _LoginScreenState extends State<LoginScreen> {
             borderRadius: BorderRadius.circular(14),
           ),
         ),
-        child: _isLoading
-            ? const SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: Colors.white,
-                ),
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Log In',
-                    style: GoogleFonts.inter(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          child: _isLoading
+              ? Row(
+                  key: const ValueKey('login-loading'),
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 20,
-                    color: Colors.black,
-                  ),
-                ],
-              ),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Memproses...',
+                      style: GoogleFonts.inter(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                )
+              : Row(
+                  key: const ValueKey('login-idle'),
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Log In',
+                      style: GoogleFonts.inter(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 20,
+                      color: Colors.black,
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }

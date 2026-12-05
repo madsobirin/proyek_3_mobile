@@ -887,7 +887,9 @@ class _HomeState extends State<Home> {
                   onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => const ScanBarcodeScreen()),
+                      MaterialPageRoute(
+                        builder: (_) => const ScanBarcodeScreen(),
+                      ),
                     );
                   },
                 ),
@@ -942,18 +944,24 @@ class _InteractiveNavItemState extends State<_InteractiveNavItem>
     // Animasi scale bounce spring
     _scaleAnimation = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween<double>(begin: 1.0, end: 0.86)
-            .chain(CurveTween(curve: Curves.easeOutCubic)),
+        tween: Tween<double>(
+          begin: 1.0,
+          end: 0.86,
+        ).chain(CurveTween(curve: Curves.easeOutCubic)),
         weight: 30,
       ),
       TweenSequenceItem(
-        tween: Tween<double>(begin: 0.86, end: 1.15)
-            .chain(CurveTween(curve: Curves.easeOutBack)),
+        tween: Tween<double>(
+          begin: 0.86,
+          end: 1.15,
+        ).chain(CurveTween(curve: Curves.easeOutBack)),
         weight: 40,
       ),
       TweenSequenceItem(
-        tween: Tween<double>(begin: 1.15, end: 1.0)
-            .chain(CurveTween(curve: Curves.easeOutCubic)),
+        tween: Tween<double>(
+          begin: 1.15,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeOutCubic)),
         weight: 30,
       ),
     ]).animate(_controller);
@@ -961,18 +969,24 @@ class _InteractiveNavItemState extends State<_InteractiveNavItem>
     // Animasi lompat / pin-drop (sumbu Y) untuk Home dan Lokasi
     _offsetYAnimation = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween<double>(begin: 0.0, end: -4.5)
-            .chain(CurveTween(curve: Curves.easeOutQuad)),
+        tween: Tween<double>(
+          begin: 0.0,
+          end: -4.5,
+        ).chain(CurveTween(curve: Curves.easeOutQuad)),
         weight: 35,
       ),
       TweenSequenceItem(
-        tween: Tween<double>(begin: -4.5, end: 1.2)
-            .chain(CurveTween(curve: Curves.easeInQuad)),
+        tween: Tween<double>(
+          begin: -4.5,
+          end: 1.2,
+        ).chain(CurveTween(curve: Curves.easeInQuad)),
         weight: 35,
       ),
       TweenSequenceItem(
-        tween: Tween<double>(begin: 1.2, end: 0.0)
-            .chain(CurveTween(curve: Curves.easeOutBack)),
+        tween: Tween<double>(
+          begin: 1.2,
+          end: 0.0,
+        ).chain(CurveTween(curve: Curves.easeOutBack)),
         weight: 30,
       ),
     ]).animate(_controller);
@@ -980,18 +994,24 @@ class _InteractiveNavItemState extends State<_InteractiveNavItem>
     // Animasi wiggle / tilt miring untuk Kalkulator
     _rotationAnimation = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween<double>(begin: 0.0, end: -0.10)
-            .chain(CurveTween(curve: Curves.easeOutQuad)),
+        tween: Tween<double>(
+          begin: 0.0,
+          end: -0.10,
+        ).chain(CurveTween(curve: Curves.easeOutQuad)),
         weight: 25,
       ),
       TweenSequenceItem(
-        tween: Tween<double>(begin: -0.10, end: 0.08)
-            .chain(CurveTween(curve: Curves.easeInOutQuad)),
+        tween: Tween<double>(
+          begin: -0.10,
+          end: 0.08,
+        ).chain(CurveTween(curve: Curves.easeInOutQuad)),
         weight: 35,
       ),
       TweenSequenceItem(
-        tween: Tween<double>(begin: 0.08, end: 0.0)
-            .chain(CurveTween(curve: Curves.easeOutBack)),
+        tween: Tween<double>(
+          begin: 0.08,
+          end: 0.0,
+        ).chain(CurveTween(curve: Curves.easeOutBack)),
         weight: 40,
       ),
     ]).animate(_controller);
@@ -1060,10 +1080,12 @@ class _InteractiveNavItemState extends State<_InteractiveNavItem>
 
   @override
   Widget build(BuildContext context) {
-    final activeColor =
-        widget.isDark ? const Color(0xFF86EFAC) : const Color(0xFF20603D);
-    final inactiveColor =
-        widget.isDark ? const Color(0xFF8A9A90) : const Color(0xFF788C80);
+    final activeColor = widget.isDark
+        ? const Color(0xFF86EFAC)
+        : const Color(0xFF20603D);
+    final inactiveColor = widget.isDark
+        ? const Color(0xFF8A9A90)
+        : const Color(0xFF788C80);
     final activeBg = widget.isDark
         ? const Color(0xFF86EFAC).withValues(alpha: 0.14)
         : const Color(0xFF20603D).withValues(alpha: 0.09);
@@ -1101,7 +1123,9 @@ class _InteractiveNavItemState extends State<_InteractiveNavItem>
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _buildAnimatedIcon(widget.isActive ? activeColor : inactiveColor),
+                  _buildAnimatedIcon(
+                    widget.isActive ? activeColor : inactiveColor,
+                  ),
                   const SizedBox(height: 1.5),
                   AnimatedDefaultTextStyle(
                     duration: const Duration(milliseconds: 200),
@@ -1109,8 +1133,9 @@ class _InteractiveNavItemState extends State<_InteractiveNavItem>
                     style: GoogleFonts.poppins(
                       fontSize: 10.5,
                       height: 1.2,
-                      fontWeight:
-                          widget.isActive ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: widget.isActive
+                          ? FontWeight.w700
+                          : FontWeight.w500,
                       color: widget.isActive ? activeColor : inactiveColor,
                       letterSpacing: widget.isActive ? 0.1 : 0.0,
                     ),
@@ -1123,7 +1148,9 @@ class _InteractiveNavItemState extends State<_InteractiveNavItem>
                   const SizedBox(height: 2),
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 260),
-                    curve: widget.isActive ? Curves.easeOutBack : Curves.easeOutCubic,
+                    curve: widget.isActive
+                        ? Curves.easeOutBack
+                        : Curves.easeOutCubic,
                     width: widget.isActive ? 12 : 0,
                     height: 2.5,
                     decoration: BoxDecoration(
@@ -1209,10 +1236,7 @@ class _HeroScanButtonState extends State<_HeroScanButton>
       child: AnimatedBuilder(
         animation: _scaleAnimation,
         builder: (context, child) {
-          return Transform.scale(
-            scale: _scaleAnimation.value,
-            child: child,
-          );
+          return Transform.scale(scale: _scaleAnimation.value, child: child);
         },
         child: Container(
           width: widget.scanSize,
@@ -1282,18 +1306,10 @@ class _NotchedNavPainter extends CustomPainter {
     path.lineTo(cx - s, 0);
 
     // Lengkungan kubik halus turun ke dasar cekungan
-    path.cubicTo(
-      cx - s + (s * 0.42), 0,
-      cx - (s * 0.45), d,
-      cx, d,
-    );
+    path.cubicTo(cx - s + (s * 0.42), 0, cx - (s * 0.45), d, cx, d);
 
     // Lengkungan kubik halus naik ke bahu kanan
-    path.cubicTo(
-      cx + (s * 0.45), d,
-      cx + s - (s * 0.42), 0,
-      cx + s, 0,
-    );
+    path.cubicTo(cx + (s * 0.45), d, cx + s - (s * 0.42), 0, cx + s, 0);
 
     path.lineTo(w, 0);
     path.lineTo(w, h);
@@ -1321,16 +1337,8 @@ class _NotchedNavPainter extends CustomPainter {
     final borderPath = Path();
     borderPath.moveTo(0, 0);
     borderPath.lineTo(cx - s, 0);
-    borderPath.cubicTo(
-      cx - s + (s * 0.42), 0,
-      cx - (s * 0.45), d,
-      cx, d,
-    );
-    borderPath.cubicTo(
-      cx + (s * 0.45), d,
-      cx + s - (s * 0.42), 0,
-      cx + s, 0,
-    );
+    borderPath.cubicTo(cx - s + (s * 0.42), 0, cx - (s * 0.45), d, cx, d);
+    borderPath.cubicTo(cx + (s * 0.45), d, cx + s - (s * 0.42), 0, cx + s, 0);
     borderPath.lineTo(w, 0);
 
     final borderPaint = Paint()
@@ -1362,14 +1370,16 @@ class _OverflowHitTest extends SingleChildRenderObjectWidget {
 
   @override
   void updateRenderObject(
-      BuildContext context, covariant _RenderOverflowHitTest renderObject) {
+    BuildContext context,
+    covariant _RenderOverflowHitTest renderObject,
+  ) {
     renderObject.overflowTop = overflowTop;
   }
 }
 
 class _RenderOverflowHitTest extends RenderProxyBox {
   _RenderOverflowHitTest({required double overflowTop})
-      : _overflowTop = overflowTop;
+    : _overflowTop = overflowTop;
 
   double _overflowTop;
 
@@ -1389,7 +1399,8 @@ class _RenderOverflowHitTest extends RenderProxyBox {
       size.height,
     );
     if (extendedBounds.contains(position)) {
-      if (hitTestChildren(result, position: position) || hitTestSelf(position)) {
+      if (hitTestChildren(result, position: position) ||
+          hitTestSelf(position)) {
         result.add(BoxHitTestEntry(this, position));
         return true;
       }
