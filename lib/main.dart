@@ -16,6 +16,7 @@ import 'pages/scan/scan_history_screen.dart';
 import 'pages/lokasi/lokasi_olahraga_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:window_manager/window_manager.dart';
+import 'services/download_notification_service.dart';
 
 // void main() {
 //   WidgetsFlutterBinding.ensureInitialized();
@@ -60,6 +61,7 @@ Future<void> main() async {
     ),
   );
   runApp(const FitLifeApp());
+  DownloadNotificationService().initialize();
 }
 
 class FitLifeApp extends StatelessWidget {
@@ -85,7 +87,7 @@ class FitLifeApp extends StatelessWidget {
           final token = args is Map ? args['token'] as String? : null;
           return ResetPasswordScreen(initialToken: token);
         },
-        '/home': (context) => Home(),
+        '/home': (context) => const Home(),
         '/profile': (context) => const ProfilePage(),
         '/scan': (context) => const ScanBarcodeScreen(),
         '/scan-history': (context) => const ScanHistoryScreen(),

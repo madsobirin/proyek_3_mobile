@@ -89,7 +89,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-  void _handleRegister() async {
+  Future<void> _handleRegister() async {
+    if (_isLoading) return;
+
     if (!_agreedToTerms) {
       _showErrorDialog('Harap setujui Terms & Conditions terlebih dahulu.');
       return;
@@ -108,25 +110,29 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
 
     setState(() => _isLoading = true);
-    final currentCaptcha = _captchaToken;
-    final result = await _authServices.register(
-      _nameController.text.trim(),
-      _emailController.text.trim(),
-      _passwordController.text,
-      captchaToken: currentCaptcha,
-    );
 
-    if (!mounted) return;
-    setState(() {
-      _isLoading = false;
-      // Reset captcha token setelah dipakai (one-time use)
+    try {
+      final currentCaptcha = _captchaToken;
+      final result = await _authServices.register(
+        _nameController.text.trim(),
+        _emailController.text.trim(),
+        _passwordController.text,
+        captchaToken: currentCaptcha,
+      );
+
+      if (!mounted) return;
       _captchaToken = null;
-    });
+      setState(() => _isLoading = false);
 
-    if (result['success'] == true) {
-      _showSuccessDialog();
-    } else {
-      _showErrorDialog(result['message'] ?? 'Registrasi gagal.');
+      if (result['success'] == true) {
+        _showSuccessDialog();
+      } else {
+        _showErrorDialog(result['message'] ?? 'Registrasi gagal.');
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _showErrorDialog('Terjadi kesalahan. Silakan coba lagi.');
     }
   }
 
@@ -698,6 +704,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         onPressed: _isLoading ? null : _handleRegister,
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xFF20603D),
+          disabledBackgroundColor: const Color(0xFF20603D),
           foregroundColor: Colors.white,
           elevation: 0,
           shadowColor: const Color(0x3320603D),
@@ -705,34 +712,53 @@ class _RegisterScreenState extends State<RegisterScreen> {
             borderRadius: BorderRadius.circular(14),
           ),
         ),
-        child: _isLoading
-            ? const SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: Colors.white,
-                ),
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Create Account',
-                    style: GoogleFonts.inter(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          child: _isLoading
+              ? Row(
+                  key: const ValueKey('register-loading'),
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 20,
-                    color: Colors.black,
-                  ),
-                ],
-              ),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Memproses...',
+                      style: GoogleFonts.inter(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                )
+              : Row(
+                  key: const ValueKey('register-idle'),
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Create Account',
+                      style: GoogleFonts.inter(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 20,
+                      color: Colors.black,
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }

@@ -37,10 +37,10 @@ class DownloadNotificationService {
 
       const DarwinInitializationSettings iosSettings =
           DarwinInitializationSettings(
-        requestAlertPermission: true,
-        requestBadgePermission: true,
-        requestSoundPermission: true,
-      );
+            requestAlertPermission: true,
+            requestBadgePermission: true,
+            requestSoundPermission: true,
+          );
 
       const InitializationSettings initSettings = InitializationSettings(
         android: androidSettings,
@@ -52,13 +52,48 @@ class DownloadNotificationService {
       if (Platform.isAndroid) {
         final androidImpl = _notificationsPlugin
             .resolvePlatformSpecificImplementation<
-                AndroidFlutterLocalNotificationsPlugin>();
+              AndroidFlutterLocalNotificationsPlugin
+            >();
         await androidImpl?.requestNotificationsPermission();
       }
 
       _isInitialized = true;
     } catch (e) {
       debugPrint('Gagal inisialisasi DownloadNotificationService: $e');
+    }
+  }
+
+  Future<void> showLoginSuccess() async {
+    if (kIsWeb) return;
+    await initialize();
+
+    try {
+      const androidDetails = AndroidNotificationDetails(
+        'fitlife_auth_channel',
+        'Notifikasi Akun FitLife',
+        channelDescription: 'Notifikasi terkait status akun FitLife',
+        importance: Importance.high,
+        priority: Priority.high,
+        autoCancel: true,
+        icon: '@drawable/ic_launcher_foreground',
+      );
+      const details = NotificationDetails(
+        android: androidDetails,
+        iOS: DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: true,
+        ),
+      );
+
+      await _notificationsPlugin.show(
+        200,
+        'Login berhasil',
+        'Selamat datang kembali di FitLife!',
+        details,
+      );
+    } catch (e) {
+      debugPrint('Error showLoginSuccess: $e');
     }
   }
 
@@ -74,17 +109,17 @@ class DownloadNotificationService {
     try {
       const AndroidNotificationDetails androidDetails =
           AndroidNotificationDetails(
-        'download_channel_progress',
-        'Proses Unduhan FitLife',
-        channelDescription: 'Status proses penyimpanan file FitLife',
-        importance: Importance.low,
-        priority: Priority.low,
-        ongoing: true,
-        autoCancel: false,
-        showProgress: true,
-        indeterminate: true,
-        icon: '@drawable/ic_launcher_foreground',
-      );
+            'download_channel_progress',
+            'Proses Unduhan FitLife',
+            channelDescription: 'Status proses penyimpanan file FitLife',
+            importance: Importance.low,
+            priority: Priority.low,
+            ongoing: true,
+            autoCancel: false,
+            showProgress: true,
+            indeterminate: true,
+            icon: '@drawable/ic_launcher_foreground',
+          );
 
       const NotificationDetails details = NotificationDetails(
         android: androidDetails,
@@ -113,15 +148,16 @@ class DownloadNotificationService {
 
       const AndroidNotificationDetails androidDetails =
           AndroidNotificationDetails(
-        'download_channel_completed',
-        'Unduhan Selesai FitLife',
-        channelDescription: 'Notifikasi saat file berhasil disimpan ke perangkat',
-        importance: Importance.high,
-        priority: Priority.high,
-        ongoing: false,
-        autoCancel: true,
-        icon: '@drawable/ic_launcher_foreground',
-      );
+            'download_channel_completed',
+            'Unduhan Selesai FitLife',
+            channelDescription:
+                'Notifikasi saat file berhasil disimpan ke perangkat',
+            importance: Importance.high,
+            priority: Priority.high,
+            ongoing: false,
+            autoCancel: true,
+            icon: '@drawable/ic_launcher_foreground',
+          );
 
       const NotificationDetails details = NotificationDetails(
         android: androidDetails,
@@ -132,7 +168,13 @@ class DownloadNotificationService {
         ),
       );
 
-      await _notificationsPlugin.show(id, title, body, details, payload: payload);
+      await _notificationsPlugin.show(
+        id,
+        title,
+        body,
+        details,
+        payload: payload,
+      );
     } catch (e) {
       debugPrint('Error showDownloadComplete: $e');
     }
@@ -152,15 +194,15 @@ class DownloadNotificationService {
 
       const AndroidNotificationDetails androidDetails =
           AndroidNotificationDetails(
-        'download_channel_failed',
-        'Unduhan Gagal FitLife',
-        channelDescription: 'Notifikasi saat unduhan file gagal',
-        importance: Importance.high,
-        priority: Priority.high,
-        ongoing: false,
-        autoCancel: true,
-        icon: '@drawable/ic_launcher_foreground',
-      );
+            'download_channel_failed',
+            'Unduhan Gagal FitLife',
+            channelDescription: 'Notifikasi saat unduhan file gagal',
+            importance: Importance.high,
+            priority: Priority.high,
+            ongoing: false,
+            autoCancel: true,
+            icon: '@drawable/ic_launcher_foreground',
+          );
 
       const NotificationDetails details = NotificationDetails(
         android: androidDetails,
