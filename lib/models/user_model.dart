@@ -12,6 +12,7 @@ class UserModel {
   final String? photo;
   final String? googleAvatar;
   final bool isActive;
+  final bool? hasPassword;
 
   UserModel({
     required this.id,
@@ -27,7 +28,27 @@ class UserModel {
     this.photo,
     this.googleAvatar,
     this.isActive = true,
+    this.hasPassword,
   });
+
+  UserModel copyWith({bool? hasPassword}) {
+    return UserModel(
+      id: id,
+      name: name,
+      email: email,
+      role: role,
+      token: token,
+      username: username,
+      phone: phone,
+      birthdate: birthdate,
+      weight: weight,
+      height: height,
+      photo: photo,
+      googleAvatar: googleAvatar,
+      isActive: isActive,
+      hasPassword: hasPassword ?? this.hasPassword,
+    );
+  }
 
   static String _toString(dynamic value, [String fallback = '']) {
     if (value is List) {
@@ -57,6 +78,9 @@ class UserModel {
       photo: json['photo']?.toString(),
       googleAvatar: json['google_avatar']?.toString(),
       isActive: json['is_active'] ?? true,
+      hasPassword: json['hasPassword'] is bool
+          ? json['hasPassword'] as bool
+          : (json.containsKey('password') ? json['password'] != null : null),
     );
   }
 
@@ -75,6 +99,7 @@ class UserModel {
       'photo': photo,
       'google_avatar': googleAvatar,
       'is_active': isActive,
+      'hasPassword': hasPassword,
     };
   }
 }

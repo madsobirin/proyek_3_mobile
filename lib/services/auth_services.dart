@@ -26,6 +26,7 @@ class AuthServices {
       final user = UserModel.fromJson({
         ...data['user'],
         'token': data['token'],
+        'hasPassword': data['user']?['hasPassword'] ?? true,
       });
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -63,6 +64,7 @@ class AuthServices {
         final user = UserModel.fromJson({
           ...data['user'],
           'token': data['token'],
+          'hasPassword': data['user']?['hasPassword'] ?? true,
         });
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -120,6 +122,7 @@ class AuthServices {
       final user = UserModel.fromJson({
         ...data['user'],
         'token': data['token'],
+        'hasPassword': data['user']?['hasPassword'] ?? true,
       });
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
