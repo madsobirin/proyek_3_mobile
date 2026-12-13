@@ -53,11 +53,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   size: 18,
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  args['message'],
-                  style: GoogleFonts.inter(
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
+                Expanded(
+                  child: Text(
+                    args['message'].toString(),
+                    style: GoogleFonts.inter(
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ],

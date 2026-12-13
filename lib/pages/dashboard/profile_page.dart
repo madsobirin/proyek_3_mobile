@@ -113,7 +113,12 @@ class _ProfilePageState extends State<ProfilePage>
 
       final userData = data['user'] ?? data;
       final token = await _authServices.getToken();
-      final user = UserModel.fromJson({...userData, 'token': token});
+      final user = UserModel.fromJson({
+        ...userData,
+        'token': token,
+        if (userData['hasPassword'] == null && !userData.containsKey('password'))
+          'hasPassword': _user?.hasPassword,
+      });
 
       // Update SharedPreferences
       final prefs = await SharedPreferences.getInstance();
@@ -164,7 +169,12 @@ class _ProfilePageState extends State<ProfilePage>
       final data = _apiService.handleResponse(response);
       final userData = data['user'] ?? data;
       final token = await _authServices.getToken();
-      final user = UserModel.fromJson({...userData, 'token': token});
+      final user = UserModel.fromJson({
+        ...userData,
+        'token': token,
+        if (userData['hasPassword'] == null && !userData.containsKey('password'))
+          'hasPassword': _user?.hasPassword,
+      });
 
       // Update local storage
       final prefs = await SharedPreferences.getInstance();
@@ -199,11 +209,13 @@ class _ProfilePageState extends State<ProfilePage>
               size: 16,
             ),
             const SizedBox(width: 8),
-            Text(
-              message,
-              style: GoogleFonts.inter(
-                fontWeight: FontWeight.w500,
-                color: Colors.white,
+            Expanded(
+              child: Text(
+                message,
+                style: GoogleFonts.inter(
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                ),
               ),
             ),
           ],
@@ -295,7 +307,13 @@ class _ProfilePageState extends State<ProfilePage>
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final userData = data['user'] ?? data;
         final token = await _authServices.getToken();
-        final user = UserModel.fromJson({...userData, 'token': token});
+        final user = UserModel.fromJson({
+          ...userData,
+          'token': token,
+          if (userData['hasPassword'] == null &&
+              !userData.containsKey('password'))
+            'hasPassword': _user?.hasPassword,
+        });
 
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('user', jsonEncode(user.toJson()));
@@ -414,9 +432,10 @@ class _ProfilePageState extends State<ProfilePage>
     if (confirm != true) return;
     await _authServices.logout();
     if (!mounted) return;
-    Navigator.pushReplacementNamed(
+    Navigator.pushNamedAndRemoveUntil(
       context,
-      '/home',
+      '/login',
+      (route) => false,
       arguments: {'message': 'Berhasil keluar dari akun'},
     );
   }
@@ -428,6 +447,9 @@ class _ProfilePageState extends State<ProfilePage>
     if (parts.length == 1) return parts[0][0].toUpperCase();
     return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
   }
+
+  bool get _hasPassword =>
+      _user?.hasPassword ?? (_user?.googleAvatar == null);
 
   @override
   Widget build(BuildContext context) {
@@ -1098,6 +1120,7 @@ class _ProfilePageState extends State<ProfilePage>
   }
 
   Widget _buildPasswordCard() {
+    final hasPassword = _hasPassword;
     return GestureDetector(
       onTap: _showPasswordDialog,
       child: Container(
@@ -1130,7 +1153,7 @@ class _ProfilePageState extends State<ProfilePage>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Ubah Password',
+                    hasPassword ? 'Ubah Password' : 'Buat Password',
                     style: GoogleFonts.inter(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
@@ -1138,7 +1161,9 @@ class _ProfilePageState extends State<ProfilePage>
                     ),
                   ),
                   Text(
-                    'Perbarui password akun kamu',
+                    hasPassword
+                        ? 'Perbarui password akun kamu'
+                        : 'Tambahkan password agar bisa login dengan email',
                     style: GoogleFonts.inter(fontSize: 12, color: _textMuted),
                   ),
                 ],
@@ -1185,12 +1210,14 @@ class _ProfilePageState extends State<ProfilePage>
   }
 
   void _showPasswordDialog() {
+    final isChangingExisting = _hasPassword;
     _currentPasswordController.clear();
     _newPasswordController.clear();
     _confirmPasswordController.clear();
     _obscureCurrent = true;
     _obscureNew = true;
     _obscureConfirm = true;
+    String? modalError;
 
     showModalBottomSheet(
       context: context,
@@ -1207,148 +1234,274 @@ class _ProfilePageState extends State<ProfilePage>
               color: Colors.white,
               borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Handle bar
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE5E7EB),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-
-                Text(
-                  'Ubah Password',
-                  style: GoogleFonts.manrope(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: _textDark,
-                  ),
-                ),
-                Text(
-                  'Masukkan password lama dan baru kamu',
-                  style: GoogleFonts.inter(fontSize: 13, color: _textMuted),
-                ),
-                const SizedBox(height: 24),
-
-                // Current password
-                _buildPasswordInput(
-                  controller: _currentPasswordController,
-                  label: 'Password Saat Ini',
-                  obscure: _obscureCurrent,
-                  onToggle: () =>
-                      setModalState(() => _obscureCurrent = !_obscureCurrent),
-                ),
-                const SizedBox(height: 16),
-
-                // New password
-                _buildPasswordInput(
-                  controller: _newPasswordController,
-                  label: 'Password Baru',
-                  obscure: _obscureNew,
-                  onToggle: () =>
-                      setModalState(() => _obscureNew = !_obscureNew),
-                ),
-                const SizedBox(height: 16),
-
-                // Confirm password
-                _buildPasswordInput(
-                  controller: _confirmPasswordController,
-                  label: 'Konfirmasi Password Baru',
-                  obscure: _obscureConfirm,
-                  onToggle: () =>
-                      setModalState(() => _obscureConfirm = !_obscureConfirm),
-                ),
-                const SizedBox(height: 24),
-
-                // Submit button
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: _changingPassword
-                        ? null
-                        : () async {
-                            if (_newPasswordController.text !=
-                                _confirmPasswordController.text) {
-                              _showErrorSnackBar(
-                                'Konfirmasi password tidak cocok',
-                              );
-                              return;
-                            }
-                            if (_newPasswordController.text.length < 8) {
-                              _showErrorSnackBar(
-                                'Password baru minimal 8 karakter',
-                              );
-                              return;
-                            }
-
-                            setModalState(() => _changingPassword = true);
-
-                            try {
-                              final res = await _apiService
-                                  .patch('/profile/password', {
-                                    'currentPassword':
-                                        _currentPasswordController.text,
-                                    'newPassword': _newPasswordController.text,
-                                  });
-
-                              setModalState(() => _changingPassword = false);
-
-                              if (res.statusCode == 200) {
-                                if (!mounted) return;
-                                Navigator.of(ctx).pop();
-                                _showSuccessSnackBar(
-                                  'Password berhasil diubah',
-                                );
-                              } else {
-                                final data = jsonDecode(res.body);
-                                if (!mounted) return;
-                                _showErrorSnackBar(
-                                  data['message'] ?? 'Gagal mengubah password',
-                                );
-                              }
-                            } catch (e) {
-                              setModalState(() => _changingPassword = false);
-                              if (!mounted) return;
-                              _showErrorSnackBar('Terjadi kesalahan koneksi');
-                            }
-                          },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF20603D),
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Handle bar
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE5E7EB),
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
-                    child: _changingPassword
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : Text(
-                            'Simpan Password',
-                            style: GoogleFonts.inter(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                  ),
+                  const SizedBox(height: 20),
+
+                  Text(
+                    isChangingExisting ? 'Ubah Password' : 'Buat Password',
+                    style: GoogleFonts.manrope(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: _textDark,
+                    ),
+                  ),
+                  Text(
+                    isChangingExisting
+                        ? 'Masukkan password lama dan baru kamu'
+                        : 'Tambahkan password agar bisa login dengan email',
+                    style: GoogleFonts.inter(fontSize: 13, color: _textMuted),
+                  ),
+                  const SizedBox(height: 24),
+
+                  if (isChangingExisting) ...[
+                    // Current password
+                    _buildPasswordInput(
+                      controller: _currentPasswordController,
+                      label: 'Password Saat Ini',
+                      obscure: _obscureCurrent,
+                      onToggle: () => setModalState(
+                        () => _obscureCurrent = !_obscureCurrent,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+
+                  // New password
+                  _buildPasswordInput(
+                    controller: _newPasswordController,
+                    label: 'Password Baru',
+                    obscure: _obscureNew,
+                    onToggle: () =>
+                        setModalState(() => _obscureNew = !_obscureNew),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Confirm password
+                  _buildPasswordInput(
+                    controller: _confirmPasswordController,
+                    label: 'Konfirmasi Password Baru',
+                    obscure: _obscureConfirm,
+                    onToggle: () => setModalState(
+                      () => _obscureConfirm = !_obscureConfirm,
+                    ),
+                  ),
+
+                  if (modalError != null) ...[
+                    const SizedBox(height: 14),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.red.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: Colors.red.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.error_outline_rounded,
+                            size: 16,
+                            color: Colors.redAccent,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              modalError!,
+                              style: GoogleFonts.inter(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.redAccent,
+                              ),
                             ),
                           ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+
+                  // Submit button
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: ElevatedButton(
+                      onPressed: _changingPassword
+                          ? null
+                          : () async {
+                              setModalState(() => modalError = null);
+
+                              if (isChangingExisting &&
+                                  _currentPasswordController.text.isEmpty) {
+                                setModalState(
+                                  () => modalError =
+                                      'Password saat ini wajib diisi',
+                                );
+                                return;
+                              }
+                              if (_newPasswordController.text.isEmpty) {
+                                setModalState(
+                                  () => modalError =
+                                      'Password baru wajib diisi',
+                                );
+                                return;
+                              }
+                              if (_newPasswordController.text !=
+                                  _confirmPasswordController.text) {
+                                setModalState(
+                                  () => modalError =
+                                      'Konfirmasi password tidak cocok',
+                                );
+                                return;
+                              }
+                              if (_newPasswordController.text.length < 8) {
+                                setModalState(
+                                  () => modalError =
+                                      'Password baru minimal 8 karakter',
+                                );
+                                return;
+                              }
+
+                              setModalState(() => _changingPassword = true);
+
+                              try {
+                                final res = await _apiService.patch(
+                                  '/profile/password',
+                                  isChangingExisting
+                                      ? {
+                                          'currentPassword':
+                                              _currentPasswordController.text,
+                                          'newPassword':
+                                              _newPasswordController.text,
+                                        }
+                                      : {
+                                          'newPassword':
+                                              _newPasswordController.text,
+                                        },
+                                );
+
+                                if (res.statusCode == 200) {
+                                  setModalState(
+                                    () => _changingPassword = false,
+                                  );
+                                  if (isChangingExisting) {
+                                    if (ctx.mounted) {
+                                      Navigator.of(ctx).pop();
+                                    }
+                                    await _authServices.logout();
+                                    if (!mounted) return;
+                                    Navigator.pushNamedAndRemoveUntil(
+                                      context,
+                                      '/login',
+                                      (route) => false,
+                                      arguments: {
+                                        'message':
+                                            'Password berhasil diubah. Silakan login kembali.',
+                                      },
+                                    );
+                                  } else {
+                                    if (_user != null) {
+                                      final updatedUser = _user!.copyWith(
+                                        hasPassword: true,
+                                      );
+                                      final prefs =
+                                          await SharedPreferences.getInstance();
+                                      await prefs.setString(
+                                        'user',
+                                        jsonEncode(updatedUser.toJson()),
+                                      );
+                                      if (mounted) {
+                                        setState(() => _user = updatedUser);
+                                      }
+                                    }
+                                    if (ctx.mounted) {
+                                      Navigator.of(ctx).pop();
+                                    }
+                                    if (!mounted) return;
+                                    _showSuccessSnackBar(
+                                      'Password berhasil dibuat.',
+                                    );
+                                  }
+                                } else {
+                                  String errMsg = isChangingExisting
+                                      ? 'Gagal mengubah password'
+                                      : 'Gagal membuat password';
+                                  try {
+                                    final data = jsonDecode(res.body);
+                                    if (data['message'] != null) {
+                                      errMsg = data['message'].toString();
+                                    }
+                                  } catch (_) {}
+                                  if (ctx.mounted) {
+                                    setModalState(() {
+                                      _changingPassword = false;
+                                      modalError = errMsg;
+                                    });
+                                  } else {
+                                    _changingPassword = false;
+                                  }
+                                }
+                              } catch (e) {
+                                if (ctx.mounted) {
+                                  setModalState(() {
+                                    _changingPassword = false;
+                                    modalError = 'Terjadi kesalahan koneksi';
+                                  });
+                                } else {
+                                  _changingPassword = false;
+                                }
+                              }
+                            },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF20603D),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: _changingPassword
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text(
+                              isChangingExisting
+                                  ? 'Simpan Password'
+                                  : 'Buat Password',
+                              style: GoogleFonts.inter(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
