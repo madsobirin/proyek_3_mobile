@@ -75,6 +75,7 @@ class FitLifeApp extends StatelessWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.system,
+      scrollBehavior: const _SmoothScrollBehavior(),
       initialRoute: '/check',
       routes: {
         '/check': (context) => const AuthCheckScreen(),
@@ -96,6 +97,15 @@ class FitLifeApp extends StatelessWidget {
         '/bmi': (context) => BmiPage(onBack: () => Navigator.pop(context)),
       },
     );
+  }
+}
+
+class _SmoothScrollBehavior extends MaterialScrollBehavior {
+  const _SmoothScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    return const BouncingScrollPhysics();
   }
 }
 
